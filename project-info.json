@@ -1,0 +1,16 @@
+{
+  "project": "FLUG Portfolio",
+  "framework": "Next.js App Router",
+  "language": "TypeScript",
+  "cms": "Sanity schema and embedded Studio scaffold; local data powers initial landing",
+  "features": [
+    "responsive landing",
+    "dark hero",
+    "light portfolio section",
+    "category filters",
+    "semi-transparent project/about/contact modals",
+    "keyboard Escape close",
+    "reduced-motion support"
+  ],
+  "placeholder_projects": 5
+}
