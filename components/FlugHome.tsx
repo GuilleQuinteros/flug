@@ -1,8 +1,11 @@
+
 "use client";
 
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
-import { categories, projects, type Project } from "@/lib/projects";
+import type { SanityProject } from "@/lib/sanity";
+
+type Project = SanityProject;
 
 type ModalState =
   | { type: "project"; project: Project }
@@ -10,25 +13,33 @@ type ModalState =
   | { type: "contact" }
   | null;
 
-export default function FlugHome() {
+export default function FlugHome({ projects }: { projects: Project[] }) {
   const [activeCategory, setActiveCategory] = useState("Todos");
   const [modal, setModal] = useState<ModalState>(null);
+
+  const categories = useMemo(
+    () => ["Todos", ...new Set(projects.map((project) => project.category))],
+    [projects]
+  );
 
   const visibleProjects = useMemo(
     () =>
       activeCategory === "Todos"
         ? projects
         : projects.filter((project) => project.category === activeCategory),
-    [activeCategory]
+    [activeCategory, projects]
   );
 
   useEffect(() => {
     if (!modal) return;
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setModal(null);
     };
+
     document.addEventListener("keydown", onKeyDown);
     document.body.style.overflow = "hidden";
+
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = "";
@@ -39,35 +50,60 @@ export default function FlugHome() {
     <main>
       <header className="site-header">
         <a className="brand" href="#inicio" aria-label="FLUG, inicio">
-          <Image src="/images/flug-logo.webp" alt="FLUG" width={112} height={75} priority />
+          <Image
+            src="/images/flug-logo.webp"
+            alt="FLUG"
+            width={112}
+            height={75}
+            priority
+          />
         </a>
+
         <nav className="main-nav" aria-label="Navegación principal">
           <a href="#trabajos">Trabajos</a>
-          <button onClick={() => setModal({ type: "about" })}>Sobre FLUG</button>
-          <button onClick={() => setModal({ type: "contact" })}>Contacto</button>
+          <button onClick={() => setModal({ type: "about" })}>
+            Sobre FLUG
+          </button>
+          <button onClick={() => setModal({ type: "contact" })}>
+            Contacto
+          </button>
         </nav>
-        <button className="availability" onClick={() => setModal({ type: "contact" })}>
+
+        <button
+          className="availability"
+          onClick={() => setModal({ type: "contact" })}
+        >
           <span className="availability-dot" />
           Disponible para proyectos
         </button>
-        <button className="mobile-contact" onClick={() => setModal({ type: "contact" })}>
+
+        <button
+          className="mobile-contact"
+          onClick={() => setModal({ type: "contact" })}
+        >
           Hablemos <span>↗</span>
         </button>
       </header>
 
       <section className="hero" id="inicio">
         <div className="hero-grain" />
+
         <div className="hero-copy">
-          <p className="eyebrow"><span /> Diseño independiente · Dirección creativa</p>
+          <p className="eyebrow">
+            <span /> Diseño independiente · Dirección creativa
+          </p>
+
           <h1>
             Ideas que
             <br />
             toman <span>forma.</span>
           </h1>
+
           <p className="hero-description">
             Diseño gráfico, identidad visual
             <br className="desktop-break" /> y comunicación digital.
           </p>
+
           <a className="text-link hero-link" href="#trabajos">
             Explorar proyectos <span>⟶</span>
           </a>
@@ -83,6 +119,7 @@ export default function FlugHome() {
           </div>
           <div className="hero-index">FLUG® — 2026</div>
         </div>
+
         <div className="hero-bottom">
           <span>ESTUDIO CREATIVO INDEPENDIENTE</span>
           <span>FORMOSA · ARGENTINA</span>
@@ -92,22 +129,33 @@ export default function FlugHome() {
       <section className="work-section" id="trabajos">
         <div className="section-intro">
           <div>
-            <p className="eyebrow dark-eyebrow"><span /> PORTFOLIO SELECCIONADO</p>
-            <h2>Ideas que<br />se vuelven <em>visibles.</em></h2>
+            <p className="eyebrow dark-eyebrow">
+              <span /> PORTFOLIO SELECCIONADO
+            </p>
+            <h2>
+              Ideas que
+              <br />
+              se vuelven <em>visibles.</em>
+            </h2>
           </div>
+
           <p className="section-description">
-            Una selección de proyectos de identidad, diseño gráfico y comunicación digital.
-            Cada trabajo, una oportunidad para encontrar una forma propia de contar.
+            Una selección de proyectos de identidad, diseño gráfico y
+            comunicación digital. Cada trabajo, una oportunidad para encontrar
+            una forma propia de contar.
           </p>
         </div>
 
         <div className="filter-row" aria-label="Filtrar proyectos">
           <span>Explorar por disciplina</span>
+
           <div className="filters">
             {categories.map((category) => (
               <button
                 key={category}
-                className={activeCategory === category ? "filter active" : "filter"}
+                className={
+                  activeCategory === category ? "filter active" : "filter"
+                }
                 onClick={() => setActiveCategory(category)}
               >
                 {category}
@@ -127,56 +175,112 @@ export default function FlugHome() {
               <div className="project-image-wrap">
                 <Image
                   src={project.cover}
-                  alt={`Imagen conceptual del proyecto ${project.title}`}
+                  alt={`Imagen del proyecto ${project.title}`}
                   fill
                   sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw"
                   className="project-image"
                 />
-                <span className="project-open">Ver proyecto <b>↗</b></span>
-                <span className="project-number">{String(index + 1).padStart(2, "0")}</span>
+
+                <span className="project-open">
+                  Ver proyecto <b>↗</b>
+                </span>
+
+                <span className="project-number">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
               </div>
+
               <div className="project-meta">
                 <div>
                   <h3>{project.title}</h3>
                   <p>{project.category}</p>
                 </div>
-                <span>{project.year}</span>
+                <span>{project.year ?? ""}</span>
               </div>
             </button>
           ))}
         </div>
-        <p className="sample-note">Proyectos de muestra · Reemplazar por trabajos reales de Rodrigo.</p>
+
+        {visibleProjects.length === 0 && (
+          <p className="sample-note">
+            Todavía no hay proyectos publicados en esta categoría.
+          </p>
+        )}
       </section>
 
       <section className="manifesto">
-        <div className="manifesto-mark">F<span>.</span></div>
-        <p className="eyebrow"><span /> UNA MIRADA, MUCHAS FORMAS</p>
-        <h2>Diseñar es encontrar<br />la forma de <em>decirlo.</em></h2>
-        <button className="text-link light-link" onClick={() => setModal({ type: "about" })}>
+        <div className="manifesto-mark">
+          F<span>.</span>
+        </div>
+        <p className="eyebrow">
+          <span /> UNA MIRADA, MUCHAS FORMAS
+        </p>
+        <h2>
+          Diseñar es encontrar
+          <br />
+          la forma de <em>decirlo.</em>
+        </h2>
+        <button
+          className="text-link light-link"
+          onClick={() => setModal({ type: "about" })}
+        >
           Conocer FLUG <span>⟶</span>
         </button>
       </section>
 
       <footer className="site-footer">
         <a className="footer-logo" href="#inicio">
-          <Image src="/images/flug-logo.webp" alt="FLUG" width={76} height={51} />
+          <Image
+            src="/images/flug-logo.webp"
+            alt="FLUG"
+            width={76}
+            height={51}
+          />
         </a>
+
         <p>FLUG — Diseño con intención.</p>
+
         <div className="footer-links">
-          <a href="https://www.instagram.com/" target="_blank" rel="noreferrer">Instagram ↗</a>
-          <a href="https://www.behance.net/" target="_blank" rel="noreferrer">Behance ↗</a>
-          <button onClick={() => setModal({ type: "contact" })}>Contacto ↗</button>
+          <a href="https://www.instagram.com/" target="_blank" rel="noreferrer">
+            Instagram ↗
+          </a>
+          <a href="https://www.behance.net/" target="_blank" rel="noreferrer">
+            Behance ↗
+          </a>
+          <button onClick={() => setModal({ type: "contact" })}>
+            Contacto ↗
+          </button>
         </div>
-        <span className="copyright">© {new Date().getFullYear()} FLUG</span>
+
+        <span className="copyright">
+          © {new Date().getFullYear()} FLUG
+        </span>
       </footer>
 
       {modal && (
-        <div className="modal-backdrop" onMouseDown={(event) => {
-          if (event.target === event.currentTarget) setModal(null);
-        }}>
-          <section className="modal-panel" role="dialog" aria-modal="true" aria-label="Información FLUG">
-            <button className="modal-close" onClick={() => setModal(null)} aria-label="Cerrar ventana">×</button>
-            {modal.type === "project" && <ProjectModal project={modal.project} />}
+        <div
+          className="modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setModal(null);
+          }}
+        >
+          <section
+            className="modal-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Información FLUG"
+          >
+            <button
+              className="modal-close"
+              onClick={() => setModal(null)}
+              aria-label="Cerrar ventana"
+            >
+              ×
+            </button>
+
+            {modal.type === "project" && (
+              <ProjectModal project={modal.project} />
+            )}
             {modal.type === "about" && <AboutModal />}
             {modal.type === "contact" && <ContactModal />}
           </section>
@@ -189,20 +293,64 @@ export default function FlugHome() {
 function ProjectModal({ project }: { project: Project }) {
   return (
     <div className="project-modal-content">
-      <div className="modal-kicker">PROYECTO / {project.year}</div>
-      <div className="modal-project-image">
-        <Image src={project.cover} alt={project.title} fill sizes="90vw" />
+      <div className="modal-kicker">
+        PROYECTO / {project.year ?? ""}
       </div>
+
+      <div className="modal-project-image">
+        <Image
+          src={project.cover}
+          alt={project.title}
+          fill
+          sizes="90vw"
+        />
+      </div>
+
       <div className="modal-project-heading">
         <div>
           <p className="modal-kicker">{project.category}</p>
           <h2>{project.title}</h2>
         </div>
-        <span className="modal-accent" style={{ background: project.accent }} />
+        <span
+          className="modal-accent"
+          style={{ background: project.accent }}
+        />
       </div>
-      <p className="modal-description">{project.description}</p>
-      <p className="modal-detail">{project.detail}</p>
-      <div className="tag-list">{project.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+
+      {project.description && (
+        <p className="modal-description">{project.description}</p>
+      )}
+
+      {project.detail && (
+        <p className="modal-detail">{project.detail}</p>
+      )}
+
+      {project.tags.length > 0 && (
+        <div className="tag-list">
+          {project.tags.map((tag) => (
+            <span key={tag}>{tag}</span>
+          ))}
+        </div>
+      )}
+
+      {project.gallery.length > 0 && (
+        <div className="project-gallery">
+          <p className="modal-kicker">GALERÍA DEL PROYECTO</p>
+
+          <div className="project-gallery-grid">
+            {project.gallery.map((imageUrl, index) => (
+              <div className="project-gallery-item" key={imageUrl}>
+                <Image
+                  src={imageUrl}
+                  alt={`${project.title} - imagen ${index + 1}`}
+                  fill
+                  sizes="(max-width: 600px) 100vw, 50vw"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -211,17 +359,23 @@ function AboutModal() {
   return (
     <div className="text-modal-content">
       <p className="modal-kicker">SOBRE FLUG</p>
-      <h2>Una mirada<br />propia. <em>Múltiples formas.</em></h2>
+      <h2>
+        Una mirada
+        <br />
+        propia. <em>Múltiples formas.</em>
+      </h2>
       <p>
-        FLUG es la marca personal de Rodrigo y su espacio de exploración creativa.
-        Un estudio independiente donde las ideas se transforman en identidades,
-        imágenes y experiencias visuales.
+        FLUG es la marca personal de Rodrigo y su espacio de exploración
+        creativa. Un estudio independiente donde las ideas se transforman en
+        identidades, imágenes y experiencias visuales.
       </p>
       <p>
-        Diseño gráfico, identidad visual y comunicación digital con atención al
-        concepto, al detalle y a la manera en que cada marca se expresa.
+        Diseño gráfico, identidad visual y comunicación digital con atención
+        al concepto, al detalle y a la manera en que cada marca se expresa.
       </p>
-      <div className="about-signature">FLUG<span>®</span></div>
+      <div className="about-signature">
+        FLUG<span>®</span>
+      </div>
     </div>
   );
 }
@@ -230,10 +384,21 @@ function ContactModal() {
   return (
     <div className="text-modal-content contact-content">
       <p className="modal-kicker">EMPECEMOS ALGO</p>
-      <h2>¿Tenés una idea?<br /><em>Hablemos.</em></h2>
-      <p>Contame qué estás imaginando y encontremos juntos la forma de llevarlo a cabo.</p>
-      <a className="contact-action" href="mailto:hola@flug.studio">Escribir un email <span>↗</span></a>
-      <p className="contact-placeholder">Reemplazar hola@flug.studio por el correo real de Rodrigo.</p>
+      <h2>
+        ¿Tenés una idea?
+        <br />
+        <em>Hablemos.</em>
+      </h2>
+      <p>
+        Contame qué estás imaginando y encontremos juntos la forma de llevarlo
+        a cabo.
+      </p>
+      <a className="contact-action" href="mailto:hola@flug.studio">
+        Escribir un email <span>↗</span>
+      </a>
+      <p className="contact-placeholder">
+        Reemplazar hola@flug.studio por el correo real de Rodrigo.
+      </p>
     </div>
   );
 }
