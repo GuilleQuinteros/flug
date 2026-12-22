@@ -261,3 +261,35 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--yellow); outlin
     grid-template-columns: 1fr;
   }
 }
+/* Proyectos destacados */
+.project-card-featured {
+  grid-column: span 2;
+}
+
+.project-card-featured .project-image-wrap {
+  aspect-ratio: 16 / 9;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+  .project-card-featured {
+    grid-column: span 2;
+  }
+}
+
+/* Móvil */
+@media (max-width: 600px) {
+  .project-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .project-card,
+  .project-card-featured {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .project-card-featured .project-image-wrap {
+    aspect-ratio: 1 / 0.92;
+  }
+}

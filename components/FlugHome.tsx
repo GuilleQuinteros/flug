@@ -3,7 +3,11 @@
 
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
-import type { SanityProject } from "@/lib/sanity";
+import type {
+  SanityCategory,
+  SanityProject,
+  SanitySiteSettings,
+} from "@/lib/sanity";
 
 type Project = SanityProject;
 
@@ -13,21 +17,45 @@ type ModalState =
   | { type: "contact" }
   | null;
 
-export default function FlugHome({ projects }: { projects: Project[] }) {
-  const [activeCategory, setActiveCategory] = useState("Todos");
+export default function FlugHome({
+  projects,
+  categories,
+  settings,
+}: {
+  projects: Project[];
+  categories: SanityCategory[];
+  settings: SanitySiteSettings | null;
+}) {
+  const [activeCategory, setActiveCategory] = useState("all");
   const [modal, setModal] = useState<ModalState>(null);
 
-  const categories = useMemo(
-    () => ["Todos", ...new Set(projects.map((project) => project.category))],
-    [projects]
+  const availableCategories = useMemo(
+    () =>
+      categories.filter((category) =>
+        projects.some((project) => project.categoryId === category.id)
+      ),
+    [categories, projects]
   );
 
-  const visibleProjects = useMemo(
-    () =>
-      activeCategory === "Todos"
+  const visibleProjects = useMemo(() => {
+    const filteredProjects =
+      activeCategory === "all"
         ? projects
-        : projects.filter((project) => project.category === activeCategory),
-    [activeCategory, projects]
+        : projects.filter(
+            (project) => project.categoryId === activeCategory
+          );
+
+    return [...filteredProjects].sort(
+      (a, b) => Number(b.featured) - Number(a.featured)
+    );
+  }, [activeCategory, projects]);
+
+  const activeSocialLinks = useMemo(
+    () =>
+      (settings?.socialLinks ?? []).filter(
+        (social) => social.active && social.url
+      ),
+    [settings]
   );
 
   useEffect(() => {
@@ -150,15 +178,26 @@ export default function FlugHome({ projects }: { projects: Project[] }) {
           <span>Explorar por disciplina</span>
 
           <div className="filters">
-            {categories.map((category) => (
+            <button
+              className={
+                activeCategory === "all" ? "filter active" : "filter"
+              }
+              onClick={() => setActiveCategory("all")}
+            >
+              Todos
+            </button>
+
+            {availableCategories.map((category) => (
               <button
-                key={category}
+                key={category.id}
                 className={
-                  activeCategory === category ? "filter active" : "filter"
+                  activeCategory === category.id
+                    ? "filter active"
+                    : "filter"
                 }
-                onClick={() => setActiveCategory(category)}
+                onClick={() => setActiveCategory(category.id)}
               >
-                {category}
+                {category.title}
               </button>
             ))}
           </div>
@@ -167,7 +206,9 @@ export default function FlugHome({ projects }: { projects: Project[] }) {
         <div className="project-grid">
           {visibleProjects.map((project, index) => (
             <button
-              className="project-card"
+              className={`project-card ${
+                project.featured ? "project-card-featured" : ""
+              }`}
               key={project.id}
               onClick={() => setModal({ type: "project", project })}
               aria-label={`Ver proyecto ${project.title}`}
@@ -241,12 +282,17 @@ export default function FlugHome({ projects }: { projects: Project[] }) {
         <p>FLUG — Diseño con intención.</p>
 
         <div className="footer-links">
-          <a href="https://www.instagram.com/" target="_blank" rel="noreferrer">
-            Instagram ↗
-          </a>
-          <a href="https://www.behance.net/" target="_blank" rel="noreferrer">
-            Behance ↗
-          </a>
+          {activeSocialLinks.map((social, index) => (
+            <a
+              key={`${social.name}-${index}`}
+              href={social.url}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {social.name} ↗
+            </a>
+          ))}
+
           <button onClick={() => setModal({ type: "contact" })}>
             Contacto ↗
           </button>
@@ -282,7 +328,9 @@ export default function FlugHome({ projects }: { projects: Project[] }) {
               <ProjectModal project={modal.project} />
             )}
             {modal.type === "about" && <AboutModal />}
-            {modal.type === "contact" && <ContactModal />}
+            {modal.type === "contact" && (
+              <ContactModal email={settings?.email ?? ""} />
+            )}
           </section>
         </div>
       )}
@@ -380,7 +428,9 @@ function AboutModal() {
   );
 }
 
-function ContactModal() {
+function ContactModal({ email }: { email: string }) {
+  const hasEmail = email.trim().length > 0;
+
   return (
     <div className="text-modal-content contact-content">
       <p className="modal-kicker">EMPECEMOS ALGO</p>
@@ -393,12 +443,15 @@ function ContactModal() {
         Contame qué estás imaginando y encontremos juntos la forma de llevarlo
         a cabo.
       </p>
-      <a className="contact-action" href="mailto:hola@flug.studio">
-        Escribir un email <span>↗</span>
-      </a>
-      <p className="contact-placeholder">
-        Reemplazar hola@flug.studio por el correo real de Rodrigo.
-      </p>
+
+      {hasEmail && (
+        <a
+          className="contact-action"
+          href={`mailto:${email.trim()}`}
+        >
+          Escribir un email <span>↗</span>
+        </a>
+      )}
     </div>
   );
 }

@@ -17,10 +17,18 @@ export const sanityClient = createClient({
   useCdn: true,
 });
 
+export type SanityCategory = {
+  id: string;
+  title: string;
+  slug: string;
+  order: number;
+};
+
 export type SanityProject = {
   id: string;
   title: string;
   category: string;
+  categoryId: string;
   year: number | null;
   cover: string;
   gallery: string[];
@@ -29,4 +37,13 @@ export type SanityProject = {
   detail: string;
   tags: string[];
   featured: boolean;
+};
+
+export type SanitySiteSettings = {
+  email: string | null;
+  socialLinks: {
+    name: string;
+    url: string;
+    active: boolean;
+  }[];
 };
