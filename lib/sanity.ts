@@ -14,7 +14,7 @@ export const sanityClient = createClient({
   projectId,
   dataset,
   apiVersion: "2025-02-19",
-  useCdn: true,
+  useCdn: false,
 });
 
 export type SanityCategory = {
