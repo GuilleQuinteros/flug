@@ -7,6 +7,8 @@ import {
   type SanitySiteSettings,
 } from "@/lib/sanity";
 
+export const dynamic = "force-dynamic";
+
 const projectsQuery = `*[
   _type == "project" &&
   !(_id in path("drafts.**")) &&
